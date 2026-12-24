@@ -1,0 +1,308 @@
+{
+  "info": {
+    "_postman_id": "7f6b4b38-6b25-4b11-9b34-2b74a22c9101",
+    "name": "Druve Media - Mini Lead Management API",
+    "description": "Postman Collection v2.1 for testing Druve Media Mini Lead Management API endpoints, filtering, pagination, and validation errors.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "lead_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Lead",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "if (jsonData && jsonData.id) {",
+              "    pm.collectionVariables.set('lead_id', jsonData.id);",
+              "}",
+              "pm.test('Lead starts with default New status', function () {",
+              "    pm.expect(jsonData.status).to.eql('New');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"aarav.sharma@example.com\",\n  \"source\": \"WhatsApp\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/leads",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List All Leads",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Leads by Name or Phone",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads?search=Aarav",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "Aarav"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter Leads by Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads?status=New",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "New"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Paginate Leads",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads?page=1&limit=5",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Lead by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads/{{lead_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads",
+            "{{lead_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Lead (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Contacted\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/leads/{{lead_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads",
+            "{{lead_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Lead",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads/{{lead_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads",
+            "{{lead_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative - Get Missing UUID (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/leads/00000000-0000-0000-0000-000000000000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads",
+            "00000000-0000-0000-0000-000000000000"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative - Invalid Email (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Email Lead\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"not-an-email\",\n  \"source\": \"Website\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/leads",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative - Invalid Status (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Status Lead\",\n  \"phone\": \"+919876543210\",\n  \"source\": \"Manual\",\n  \"status\": \"Archived\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/leads",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "leads"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
